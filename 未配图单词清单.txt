@@ -1,0 +1,62 @@
+[作息]
+wake up, get up, sleep in, go to bed, bedtime, alarm clock, morning routine, take a nap, stay up late, oversleep
+
+[健身]
+workout, fitness, warm-up, cool-down, repetition, set, circuit training, interval training, workout intensity, stamina, flexibility, mobility, balance, coordination, core, posture, muscle, recovery, rest day, personal trainer, gym membership, training plan, exercise form, range of motion, progressive overload, resistance training, cardio, aerobic exercise, anaerobic exercise, compound exercise, isolation exercise, training session
+
+[减脂]
+calorie, metabolism, energy balance, maintenance calories, portion control, food scale, meal tracking, calorie tracking, weigh-in, waist measurement, progress photo, goal weight, lean mass, fat percentage, water weight, hunger cue, satiety, high-protein diet, low-calorie food, sustainable pace, weight plateau, lifestyle change
+
+[饮食]
+intermittent fasting, balanced diet, portion, appetite, breakfast, lunch, dinner, snack, whole grain, fiber, vitamin, mineral, hydration, vegetarian, vegan, organic food, processed food, added sugar, sodium, mindful eating, food diary
+
+[政治]
+democracy, constitution, parliament, legislature, election, ballot, diplomacy, sovereignty, referendum, coalition
+
+[体育]
+athlete, tournament, referee, stadium, championship, marathon, goalkeeper, scoreboard, training, endurance
+
+[艺术]
+canvas, sculpture, portrait, gallery, watercolor, masterpiece, sketch, mural, pottery, exhibition
+
+[经济]
+inflation, recession, investment, dividend, budget, revenue, tariff, subsidy, mortgage, currency
+
+[历史]
+archaeology, dynasty, empire, revolution, colony, treaty, civilization, artifact, chronology, heritage
+
+[中世纪]
+castle, knight, feudalism, monastery, crusade, guild, manor, serf, jousting, plague, kingdom, monarch, vassal, fief, peasant, noble, clergy, blacksmith, squire, page, longbow, siege, fortress, drawbridge, moat, chain mail, armor, sword, shield, heraldry
+
+[情绪]
+happy, sad, angry, excited, nervous, calm, surprised, confused, worried, proud, embarrassed, disappointed, grateful, lonely, bored, relaxed, jealous, frustrated, hopeful, curious
+
+[unity]
+Scene, Game, Hierarchy, Inspector, Project, Console, Toolbar, Transform, Position, Rotation, Scale, Component, GameObject, Prefab, Asset, Material, Shader, Texture, Sprite, Animation, Animator, Collider, Rigidbody, Camera, Light, Button, Slider, Script, Package Manager, Build Settings
+
+[身体部位]
+head, face, forehead, eye, ear, nose, mouth, lip, tooth, tongue, neck, shoulder, chest, back, waist, hip, arm, elbow, wrist, hand, finger, fingernail, leg, knee, ankle, foot, toe, heel, skin, hair
+
+[办公]
+desk, chair, computer, keyboard, printer, scanner, document, folder, manager, schedule, email, report, presentation, stapler, notebook, calendar, invoice, photocopier, whiteboard, briefcase
+
+[器械]
+barbell, weight bench, resistance band, pull-up bar, rowing machine, exercise bike, elliptical trainer, cable machine, squat rack, weight plate, yoga mat, foam roller, jump rope, medicine ball, stability ball, leg press machine, punching bag, battle rope, step platform, ab wheel
+
+[家具]
+sofa, armchair, coffee table, dining table, bookshelf, wardrobe, dresser, nightstand, bed, mattress, headboard, cabinet, cupboard, drawer, stool, rocking chair, recliner, ottoman, shoe rack, coat rack, sideboard, vanity, TV stand, crib, bunk bed, dining chair, folding chair, filing cabinet, display cabinet, chest of drawers
+
+[食物]
+bread, rice, noodles, pasta, soup, salad, sandwich, pizza, hamburger, steak, beef, salmon, egg, cheese, yogurt, banana, orange, potato, tomato, dumpling
+
+[通勤]
+public transit, transit card, monthly pass, one-way ticket, round trip, train station, subway station, timetable, departure, arrival, delay, carpool, ride sharing, bike lane, park and ride, walking distance, express train, shuttle bus, terminal, travel time
+
+[交通]
+car, bus, train, taxi, truck, van, tram, ferry, airplane, helicopter, boat, ship, motorcycle, scooter, pickup truck, minibus, high-speed rail, cable car, monorail, electric vehicle
+
+[动作]
+lift, lower, bend, stretch, twist, rotate, reach, pull, push, hold
+
+[营养]
+nutrient, dietary fiber, macronutrient, saturated fat, unsaturated fat, omega-3, amino acid, antioxidant, calcium, iron, potassium, magnesium, zinc, vitamin D, serving size, nutrition label, daily value, digestion, absorption, balanced meal

@@ -7,6 +7,7 @@ type Status = 'known' | 'review'
 type Progress = Record<string, Status>
 
 const storageKey = 'picture-words-progress-v1'
+const allCategory = '全部'
 
 function selectAmericanVoice(voices: SpeechSynthesisVoice[]) {
   const americanVoices = voices.filter((voice) => /^en[-_]US$/i.test(voice.lang))
@@ -39,6 +40,7 @@ function loadProgress(): Progress {
 
 export default function App() {
   const [index, setIndex] = useState(0)
+  const [selectedCategory, setSelectedCategory] = useState(allCategory)
   const [progress, setProgress] = useState<Progress>(loadProgress)
   const [speaking, setSpeaking] = useState(false)
   const [managerOpen, setManagerOpen] = useState(false)
@@ -46,9 +48,29 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const firstWord = useRef(true)
   const americanVoice = useRef<SpeechSynthesisVoice | null>(null)
-  const current = words[index]
+  const activeDot = useRef<HTMLButtonElement | null>(null)
+  const dotsViewport = useRef<HTMLDivElement | null>(null)
+  const categoryOptions = useMemo(() => {
+    const counts = new Map<string, number>()
+    words.forEach((word) => counts.set(word.category, (counts.get(word.category) ?? 0) + 1))
+    return [
+      { name: allCategory, count: words.length },
+      ...Array.from(counts, ([name, count]) => ({ name, count })),
+    ]
+  }, [])
+  const categoryWords = useMemo(
+    () => selectedCategory === allCategory
+      ? words
+      : words.filter((word) => word.category === selectedCategory),
+    [selectedCategory],
+  )
+  const studyWords = categoryWords.length ? categoryWords : words
+  const current = studyWords[index] ?? studyWords[0]
   const currentMoment = moments[index % moments.length]
-  const learned = useMemo(() => Object.values(progress).filter((value) => value === 'known').length, [progress])
+  const learned = useMemo(
+    () => studyWords.filter((word) => progress[word.id] === 'known').length,
+    [progress, studyWords],
+  )
 
   useEffect(() => localStorage.setItem(storageKey, JSON.stringify(progress)), [progress])
   useEffect(() => {
@@ -74,11 +96,32 @@ export default function App() {
     return () => { active = false }
   }, [])
 
-  const move = (step: number) => setIndex((value) => (value + step + words.length) % words.length)
+  useEffect(() => {
+    if (categoryWords.length === 0) {
+      setSelectedCategory(allCategory)
+      setIndex(0)
+    }
+  }, [categoryWords.length])
+  useEffect(() => {
+    if (index >= studyWords.length) setIndex(0)
+  }, [index, studyWords.length])
+  useEffect(() => {
+    const dot = activeDot.current
+    const viewport = dotsViewport.current
+    if (!dot || !viewport) return
+    const left = dot.offsetLeft - viewport.clientWidth / 2 + dot.clientWidth / 2
+    viewport.scrollTo({ left: Math.max(0, left), behavior: 'smooth' })
+  }, [index, selectedCategory])
+
+  const changeCategory = (category: string) => {
+    setSelectedCategory(category)
+    setIndex(0)
+  }
+  const move = (step: number) => setIndex((value) => (value + step + studyWords.length) % studyWords.length)
   const random = () => setIndex((value) => {
-    if (words.length < 2) return value
+    if (studyWords.length < 2) return value
     let next = value
-    while (next === value) next = Math.floor(Math.random() * words.length)
+    while (next === value) next = Math.floor(Math.random() * studyWords.length)
     return next
   })
 
@@ -104,7 +147,7 @@ export default function App() {
       return
     }
     speak(current.word)
-  }, [index])
+  }, [current.id])
 
   const mark = (status: Status) => {
     setProgress((value) => ({ ...value, [current.id]: status }))
@@ -141,15 +184,34 @@ export default function App() {
         <button className="profile" onClick={() => { setManagerOpen(true); setNotice('') }} aria-label="管理单词图片">管理单词 <span>⚙</span></button>
       </header>
 
+      <section className="category-directory" aria-labelledby="category-title">
+        <div className="category-heading">
+          <div><p>WORD CATEGORIES</p><h2 id="category-title">单词分类</h2></div>
+          <span>随词库自动更新</span>
+        </div>
+        <div className="category-list">
+          {categoryOptions.map((category) => (
+            <button
+              key={category.name}
+              className={selectedCategory === category.name ? 'active' : ''}
+              onClick={() => changeCategory(category.name)}
+              aria-pressed={selectedCategory === category.name}
+            >
+              <span>{category.name}</span><strong>{category.count}</strong>
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section className="hero-copy">
-        <div className="english-moment" key={current.id}>
+        <div className="english-moment" key={`${selectedCategory}-${current.id}`}>
           <p className="eyebrow">ENGLISH MOMENT · {String(index + 1).padStart(2, '0')}</p>
           <blockquote>{currentMoment.english}</blockquote>
           <p className="moment-translation">{currentMoment.chinese}</p>
         </div>
         <div className="progress-wrap">
-          <span>今日进度</span><strong>{learned} / {words.length}</strong>
-          <div className="progress-track"><i style={{ width: `${learned / words.length * 100}%` }} /></div>
+          <span>{selectedCategory === allCategory ? '全部进度' : `${selectedCategory}进度`}</span><strong>{learned} / {studyWords.length}</strong>
+          <div className="progress-track"><i style={{ width: `${studyWords.length ? learned / studyWords.length * 100 : 0}%` }} /></div>
         </div>
       </section>
 
@@ -184,7 +246,10 @@ export default function App() {
 
       <footer className="bottom-controls">
         <button onClick={random}>⤨&nbsp; 随机抽查</button>
-        <div className="dots">{words.map((word, i) => <button key={word.id} onClick={() => setIndex(i)} className={i === index ? 'active' : ''} aria-label={`查看 ${word.word}`} />)}</div>
+        <div className="dot-navigation">
+          <span>{index + 1} / {studyWords.length}</span>
+          <div className="dots" ref={dotsViewport}>{studyWords.map((word, i) => <button ref={i === index ? activeDot : undefined} key={word.id} onClick={() => setIndex(i)} className={i === index ? 'active' : ''} aria-label={`查看 ${word.word}`} />)}</div>
+        </div>
         <p>学习记录会自动保存在这台设备上</p>
       </footer>
 

@@ -1,0 +1,20 @@
+{
+  "description": "Start the Picture Words development server whenever this Codex project opens.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& (Join-Path (git rev-parse --show-toplevel) '.codex\\start-picture-words.ps1')\"",
+            "commandWindows": "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"& (Join-Path (git rev-parse --show-toplevel) '.codex\\start-picture-words.ps1')\"",
+            "timeout": 15,
+            "async": true,
+            "statusMessage": "正在启动图词岛"
+          }
+        ]
+      }
+    ]
+  }
+}
