@@ -1,4 +1,4 @@
-const CACHE = 'picture-words-v2'
+const CACHE = 'picture-words-v3'
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg']
 
 self.addEventListener('install', (event) => {
@@ -15,6 +15,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/user-images/')) return
   event.respondWith((async () => {
+    if (/^\/(words\/generated|assets)\//.test(url.pathname)) {
+      const hit = await caches.match(request)
+      if (hit) return hit
+    }
     try {
       const response = await fetch(request)
       // Never cache missing images or error pages as valid resources.

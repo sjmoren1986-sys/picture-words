@@ -28,7 +28,7 @@ function selectAmericanVoice(voices: SpeechSynthesisVoice[]) {
       const preference = preferredNames.findIndex((item) => name.includes(item))
       return (preference < 0 ? 0 : 100 - preference * 5)
         + (/^en[-_]US$/i.test(voice.lang) ? 30 : 0)
-        + (voice.localService ? 3 : 0)
+        + (voice.localService ? 200 : 0)
     }
     return score(right) - score(left)
   })[0]
@@ -73,7 +73,11 @@ export default function App() {
     [progress, studyWords],
   )
 
-  useEffect(() => localStorage.setItem(storageKey, JSON.stringify(progress)), [progress])
+  useEffect(() => {
+    try { localStorage.setItem(storageKey, JSON.stringify(progress)) }
+    catch { // Storage may be blocked in an embedded browser. Keep the session usable.
+    }
+  }, [progress])
   useEffect(() => {
     if (!('speechSynthesis' in window)) return
 
@@ -111,7 +115,7 @@ export default function App() {
     const viewport = dotsViewport.current
     if (!dot || !viewport) return
     const left = dot.offsetLeft - viewport.clientWidth / 2 + dot.clientWidth / 2
-    viewport.scrollTo({ left: Math.max(0, left), behavior: 'smooth' })
+    viewport.scrollTo?.({ left: Math.max(0, left), behavior: 'smooth' })
   }, [index, selectedCategory])
 
   const changeCategory = (category: string) => {

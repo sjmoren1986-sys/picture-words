@@ -1,6 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700;900&display=swap');
-
-:root { font-family: 'DM Sans','Noto Sans SC',sans-serif; color:#24362f; background:#f7f3e8; font-synthesis:none; }
+:root { font-family: system-ui,-apple-system,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif; color:#24362f; background:#f7f3e8; font-synthesis:none; }
 * { box-sizing:border-box; }
 body { margin:0; min-width:320px; min-height:100vh; background:radial-gradient(circle at 85% 12%,#ffe9cb 0,transparent 23%),radial-gradient(circle at 8% 85%,#d9eee5 0,transparent 22%),#f7f3e8; }
 button { font:inherit; color:inherit; }
@@ -48,3 +46,13 @@ button:focus-visible { outline:3px solid #1e7560; outline-offset:3px; }
 }
 @media (max-width:390px) { .picture { min-height:265px; }.art { font-size:125px; }.english-moment blockquote { font-size:21px; }.word-heading h2 { font-size:42px; } }
 @media (prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important; } }
+
+/* Keep long vocabulary and phonetics inside narrow phone screens. */
+.word-card, .word-info, .word-heading > div { min-width:0; }
+.word-heading > div, .example-copy, .meaning strong { overflow-wrap:anywhere; }
+.word-heading { gap:8px; }
+@media (max-width:760px) {
+  .word-card { grid-template-columns:minmax(0,1fr); }
+  .word-heading h2 { font-size:clamp(26px,8vw,42px); line-height:1.1; }
+  .app-shell { padding-bottom:calc(22px + env(safe-area-inset-bottom)); }
+}

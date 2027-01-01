@@ -4,7 +4,7 @@ export const localImageManager = import.meta.env.DEV && localHosts.has(window.lo
 export async function getAllWordImages(): Promise<Record<string, string>> {
   // Vite's dev-only API still serves original images during local editing.
   // A production site reads the generated index only, and needs no server API.
-  const response = await fetch(import.meta.env.DEV ? '/api/word-images' : '/words/manifest.json', { cache: 'no-cache' })
+  const response = await fetch(import.meta.env.DEV ? '/api/word-images' : '/words/manifest.json', { cache: import.meta.env.DEV ? 'no-cache' : 'default' })
   if (!response.ok) throw new Error('Could not load images')
   return response.json()
 }

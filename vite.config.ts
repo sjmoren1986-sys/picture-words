@@ -95,6 +95,7 @@ function sharedImages() {
 }
 
 export default defineConfig({
+  build: { target: ["chrome87", "safari14", "firefox83", "edge88"] },
   // The upload/delete middleware is never part of a build or preview.
   plugins: [react(), { ...sharedImages(), apply: 'serve' as const }],
 })
