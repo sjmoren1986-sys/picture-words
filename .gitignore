@@ -17,3 +17,8 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Reproducible, generated word images (originals remain tracked)
+/public/words/generated/
+/public/words/manifest.json
+/image-build-report.json

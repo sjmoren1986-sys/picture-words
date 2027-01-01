@@ -1,7 +1,8 @@
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { words } from './words'
 import { moments } from './moments'
-import { deleteWordImage, getAllWordImages, saveWordImage } from './imageStore'
+import { deleteWordImage, getAllWordImages, localImageManager, saveWordImage } from './imageStore'
+import { WordPicture } from './WordPicture'
 
 type Status = 'known' | 'review'
 type Progress = Record<string, Status>
@@ -92,7 +93,7 @@ export default function App() {
     getAllWordImages().then((images) => {
       if (!active) return
       setCustomImages(images)
-    }).catch(() => setNotice('读取自定义图片失败，请重试。'))
+    }).catch(() => { if (active && localImageManager) setNotice('读取自定义图片失败，请重试。') })
     return () => { active = false }
   }, [])
 
@@ -158,7 +159,7 @@ export default function App() {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
-    if (!file.type.startsWith('image/')) { setNotice('请选择 JPG、PNG 或 WebP 图片。'); return }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setNotice('请选择 JPG、PNG 或 WebP 图片。'); return }
     if (file.size > 5 * 1024 * 1024) { setNotice('图片不能超过 5 MB。'); return }
     try {
       const url = await saveWordImage(wordId, file)
@@ -168,20 +169,22 @@ export default function App() {
   }
 
   const restoreImage = async (wordId: string) => {
-    await deleteWordImage(wordId)
-    setCustomImages((value) => {
-      const next = { ...value }
-      delete next[wordId]
-      return next
-    })
-    setNotice('已恢复默认图片。')
+    try {
+      await deleteWordImage(wordId)
+      setCustomImages((value) => {
+        const next = { ...value }
+        delete next[wordId]
+        return next
+      })
+      setNotice('已恢复默认图片。')
+    } catch { setNotice('恢复默认图片失败，请重试。') }
   }
 
   return (
     <main className="app-shell">
       <header className="topbar">
         <div className="brand"><span className="brand-mark">P</span><div><strong>图词岛</strong><small>PICTURE WORDS</small></div></div>
-        <button className="profile" onClick={() => { setManagerOpen(true); setNotice('') }} aria-label="管理单词图片">管理单词 <span>⚙</span></button>
+        {localImageManager && <button className="profile" onClick={() => { setManagerOpen(true); setNotice('') }} aria-label="管理单词图片">管理单词 <span>⚙</span></button>}
       </header>
 
       <section className="category-directory" aria-labelledby="category-title">
@@ -220,9 +223,7 @@ export default function App() {
         <article className="word-card" key={current.id}>
           <div className="picture" style={{ background: `linear-gradient(145deg, ${current.colors[0]}, color-mix(in srgb, ${current.colors[0]} 62%, white))` }}>
             <span className="category">{current.category}</span>
-            {customImages[current.id]
-              ? <img className="art custom-art" src={customImages[current.id]} alt={current.meaning} />
-              : <span className="art" role="img" aria-label={current.meaning}>{current.emoji}</span>}
+            <WordPicture key={`${current.id}:${customImages[current.id] ?? ''}`} src={customImages[current.id]} emoji={current.emoji} meaning={current.meaning} />
             <span className="picture-label">LOOK · LISTEN · LEARN</span>
           </div>
           <div className="word-info">
@@ -253,18 +254,18 @@ export default function App() {
         <p>学习记录会自动保存在这台设备上</p>
       </footer>
 
-      {managerOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setManagerOpen(false) }}>
+      {localImageManager && managerOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setManagerOpen(false) }}>
         <section className="manager" role="dialog" aria-modal="true" aria-labelledby="manager-title">
           <header><div><p>WORD LIBRARY</p><h2 id="manager-title">管理单词图片</h2></div><button onClick={() => setManagerOpen(false)} aria-label="关闭管理窗口">×</button></header>
-          <p className="manager-help">选择一张图片即可立即替换。支持常见图片格式，最大 5 MB；图片保存在项目中，可供不同浏览器共享。</p>
+          <p className="manager-help">选择一张图片即可立即替换。支持 JPG、PNG、WebP，最大 5 MB；原图保存在本项目中，提交 GitHub 后随下一次网站构建发布。</p>
           {notice && <p className="notice" role="status">{notice}</p>}
           <div className="word-grid">
             {words.map((word) => <article className="manage-item" key={word.id}>
               <div className="manage-preview" style={{ background: word.colors[0] }}>
-                {customImages[word.id] ? <img src={customImages[word.id]} alt={word.meaning} /> : <span>{word.emoji}</span>}
+                <WordPicture key={`${word.id}:${customImages[word.id] ?? ''}`} src={customImages[word.id]} emoji={word.emoji} meaning={word.meaning} thumbnail />
               </div>
               <div className="manage-meta"><strong>{word.word}</strong><span>{word.meaning}</span></div>
-              <label className="upload-button">选择图片<input type="file" accept="image/*" onChange={(event) => replaceImage(word.id, event)} /></label>
+              <label className="upload-button">选择图片<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => replaceImage(word.id, event)} /></label>
               {customImages[word.id] && <button className="restore-button" onClick={() => restoreImage(word.id)}>恢复默认</button>}
             </article>)}
           </div>
